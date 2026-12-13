@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abtest-planner"
+version = "0.1.0"
+description = "Sample size, power and underpowered-result checks for A/B tests"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["scipy>=1.10"]
+
+[project.scripts]
+abtest-planner = "abtest_planner.cli:main"
+
+[tool.setuptools]
+packages = ["abtest_planner"]
