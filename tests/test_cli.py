@@ -28,3 +28,12 @@ def test_assess_rejects_more_conversions_than_visitors(capsys):
     ])
     assert code == 2
     assert "treatment conversions" in capsys.readouterr().err
+
+
+def test_assess_labels_interval_with_chosen_confidence(capsys):
+    code = main([
+        "assess", "--control-conv", "20", "--control-n", "200",
+        "--treat-conv", "35", "--treat-n", "200", "--lift", "0.01", "--alpha", "0.1",
+    ])
+    assert code == 0
+    assert "90% CI for lift:" in capsys.readouterr().out

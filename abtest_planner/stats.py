@@ -123,6 +123,43 @@ def two_proportion_p_value(
     return float(2 * norm.sf(abs(z)))
 
 
+def _wilson_interval(conversions: int, n: int, z: float) -> tuple[float, float]:
+    """Return the Wilson score interval for a single proportion."""
+    p = conversions / n
+    centre = p + z**2 / (2 * n)
+    margin = z * sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
+    scale = 1 + z**2 / n
+    return (centre - margin) / scale, (centre + margin) / scale
+
+
+def lift_confidence_interval(
+    control_conversions: int,
+    control_n: int,
+    treatment_conversions: int,
+    treatment_n: int,
+    alpha: float = 0.05,
+) -> tuple[float, float]:
+    """Return a (1 - alpha) confidence interval for treatment rate minus control rate.
+
+    Uses Newcombe's hybrid score method (Newcombe 1998, method 10), which
+    combines a Wilson interval for each group. It behaves better than the simple
+    "estimate +/- z * standard error" interval for small samples and for rates
+    near 0 or 1, and it never goes outside [-1, 1].
+    """
+    _validate_counts("control", control_conversions, control_n)
+    _validate_counts("treatment", treatment_conversions, treatment_n)
+    _validate_alpha_power(alpha, 0.5)
+    z = norm.ppf(1 - alpha / 2)
+    p1 = control_conversions / control_n
+    p2 = treatment_conversions / treatment_n
+    low1, high1 = _wilson_interval(control_conversions, control_n, z)
+    low2, high2 = _wilson_interval(treatment_conversions, treatment_n, z)
+    lift = p2 - p1
+    low = lift - sqrt((p2 - low2) ** 2 + (high1 - p1) ** 2)
+    high = lift + sqrt((high2 - p2) ** 2 + (p1 - low1) ** 2)
+    return float(low), float(high)
+
+
 @dataclass(frozen=True)
 class AssessmentResult:
     p_value: float
@@ -130,6 +167,7 @@ class AssessmentResult:
     achieved_power: float
     significant: bool
     adequately_powered: bool
+    lift_ci: tuple[float, float]
 
     @property
     def verdict(self) -> str:
@@ -177,4 +215,7 @@ def assess_result(
         achieved_power=achieved_power,
         significant=p_value < alpha,
         adequately_powered=achieved_power >= min_power,
+        lift_ci=lift_confidence_interval(
+            control_conversions, control_n, treatment_conversions, treatment_n, alpha
+        ),
     )

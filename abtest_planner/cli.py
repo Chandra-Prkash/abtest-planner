@@ -69,6 +69,9 @@ def main(argv: list[str] | None = None) -> int:
                 args.min_power,
             )
             print(f"Observed lift:    {r.observed_lift:+.4f}")
+            low, high = r.lift_ci
+            ci_label = f"{100 * (1 - args.alpha):g}% CI for lift:"
+            print(f"{ci_label:<17} {low:+.4f} to {high:+.4f}")
             print(f"p-value:          {r.p_value:.4f}")
             print(f"Power for target: {r.achieved_power:.1%}")
             print(f"Verdict:          {r.verdict}")

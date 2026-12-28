@@ -2,6 +2,7 @@ import pytest
 
 from abtest_planner import (
     assess_result,
+    lift_confidence_interval,
     power_two_proportions,
     sample_size_two_proportions,
     two_proportion_p_value,
@@ -97,3 +98,33 @@ def test_invalid_inputs_raise(kwargs):
 def test_impossible_counts_raise(counts, message):
     with pytest.raises(ValueError, match=message):
         two_proportion_p_value(*counts)
+
+
+def test_lift_interval_matches_newcombe_published_example():
+    # Newcombe (1998), Statistics in Medicine 17:873-890, method 10:
+    # 56/70 versus 48/80 gives a 95% interval of 0.0524 to 0.3339.
+    low, high = lift_confidence_interval(48, 80, 56, 70)
+    assert low == pytest.approx(0.0524, abs=5e-5)
+    assert high == pytest.approx(0.3339, abs=5e-5)
+
+
+def test_lift_interval_flips_sign_when_groups_are_swapped():
+    low, high = lift_confidence_interval(48, 80, 56, 70)
+    assert lift_confidence_interval(56, 70, 48, 80) == pytest.approx((-high, -low))
+
+
+def test_lift_interval_is_wider_at_higher_confidence():
+    low95, high95 = lift_confidence_interval(100, 1000, 130, 1000, alpha=0.05)
+    low99, high99 = lift_confidence_interval(100, 1000, 130, 1000, alpha=0.01)
+    assert low99 < low95 < 0.03 < high95 < high99
+
+
+def test_lift_interval_has_width_when_nobody_converts():
+    # The simple normal interval collapses to zero width here.
+    low, high = lift_confidence_interval(0, 50, 0, 50)
+    assert -1 <= low < 0 < high <= 1
+
+
+def test_assessment_includes_lift_interval():
+    result = assess_result(20, 200, 35, 200, target_lift=0.01)
+    assert result.lift_ci == lift_confidence_interval(20, 200, 35, 200)

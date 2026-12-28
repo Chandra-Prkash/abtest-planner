@@ -3,6 +3,7 @@
 from abtest_planner.stats import (
     AssessmentResult,
     assess_result,
+    lift_confidence_interval,
     power_two_proportions,
     sample_size_two_proportions,
     two_proportion_p_value,
@@ -11,6 +12,7 @@ from abtest_planner.stats import (
 __all__ = [
     "AssessmentResult",
     "assess_result",
+    "lift_confidence_interval",
     "power_two_proportions",
     "sample_size_two_proportions",
     "two_proportion_p_value",
