@@ -83,3 +83,17 @@ def test_well_powered_significant_result_is_accepted():
 def test_invalid_inputs_raise(kwargs):
     with pytest.raises(ValueError):
         sample_size_two_proportions(**kwargs)
+
+
+@pytest.mark.parametrize(
+    "counts, message",
+    [
+        ((1200, 1000, 100, 1000), "control conversions"),
+        ((100, 1000, 1200, 1000), "treatment conversions"),
+        ((100, 1000, -5, 1000), "treatment conversions"),
+        ((0, 0, 100, 1000), "control sample size"),
+    ],
+)
+def test_impossible_counts_raise(counts, message):
+    with pytest.raises(ValueError, match=message):
+        two_proportion_p_value(*counts)

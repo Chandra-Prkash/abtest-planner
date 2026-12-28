@@ -26,6 +26,15 @@ def _validate_alpha_power(alpha: float, power: float) -> None:
         raise ValueError(f"power must be between 0 and 1, got {power}")
 
 
+def _validate_counts(group: str, conversions: int, n: int) -> None:
+    if n <= 0:
+        raise ValueError(f"{group} sample size must be positive, got {n}")
+    if not 0 <= conversions <= n:
+        raise ValueError(
+            f"{group} conversions must be between 0 and the sample size ({n}), got {conversions}"
+        )
+
+
 def sample_size_two_proportions(
     baseline: float,
     target_lift: float,
@@ -102,8 +111,8 @@ def two_proportion_p_value(
     treatment_n: int,
 ) -> float:
     """Return the two-sided p-value of the pooled two-proportion z-test."""
-    if min(control_n, treatment_n) <= 0:
-        raise ValueError("sample sizes must be positive")
+    _validate_counts("control", control_conversions, control_n)
+    _validate_counts("treatment", treatment_conversions, treatment_n)
     p1 = control_conversions / control_n
     p2 = treatment_conversions / treatment_n
     pooled = (control_conversions + treatment_conversions) / (control_n + treatment_n)

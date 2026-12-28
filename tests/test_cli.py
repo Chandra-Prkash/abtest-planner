@@ -19,3 +19,12 @@ def test_assess_command(capsys):
 def test_invalid_input_returns_error_code(capsys):
     assert main(["size", "--baseline", "1.5", "--lift", "0.01"]) == 2
     assert "error" in capsys.readouterr().err
+
+
+def test_assess_rejects_more_conversions_than_visitors(capsys):
+    code = main([
+        "assess", "--control-conv", "100", "--control-n", "1000",
+        "--treat-conv", "1200", "--treat-n", "1000", "--lift", "0.02",
+    ])
+    assert code == 2
+    assert "treatment conversions" in capsys.readouterr().err
